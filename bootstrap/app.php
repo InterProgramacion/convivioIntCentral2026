@@ -16,6 +16,10 @@ return Application::configure(basePath: dirname(__DIR__))
         __DIR__.'/../app/Domain/Photos/Commands',
     ])
     ->withMiddleware(function (Middleware $middleware): void {
+        // Detrás del proxy de Coolify (Traefik): respetar X-Forwarded-Proto/Host para que
+        // los assets de Vite y las URLs firmadas salgan en https y no se bloqueen como mixed content.
+        $middleware->trustProxies(at: '*');
+
         $middleware->alias([
             'permission' => PermissionMiddleware::class,
         ]);
