@@ -8,6 +8,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/) y [SemVe
 - Diseño "Muro Polaroid" navideño: luces animadas, fotos en Polaroid con cinta, dedicatoria escrita a mano y firma.
 - Etiquetas por foto (#Brindis, #Equipo, #MejorOutfit, #EnLaPista) y reacciones anónimas (🎄 🥂 ❤️ 😂).
 - Código QR del evento: póster imprimible y descarga SVG en `/admin/qr`, y QR fijo en la pantalla del proyector.
+- Login, configuración de cuenta, correos y mensajes de validación en español.
 - Visor tipo historias para recorrer las fotos (toque, deslizar o flechas del teclado).
 - Página principal con la invitación en video y galería de fotos en vivo.
 - Subida de fotos sin login: el navegador redimensiona la foto y la sube directo al almacenamiento (Cloudflare R2) con URLs firmadas.
