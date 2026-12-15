@@ -7,6 +7,7 @@ use App\Domain\Photos\DTOs\PhotoUploadTicket;
 use App\Domain\Photos\Enums\PhotoStatus;
 use App\Domain\Photos\Exceptions\PhotoUploadRejected;
 use App\Domain\Photos\Models\Photo;
+use App\Domain\Photos\Support\StorageQuota;
 use App\Domain\Photos\Support\UploadGate;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Storage;
@@ -18,7 +19,7 @@ use Illuminate\Support\Str;
  */
 class StartPhotoUpload
 {
-    public function __construct(private UploadGate $gate) {}
+    public function __construct(private UploadGate $gate, private StorageQuota $quota) {}
 
     public function handle(PhotoUploadData $data): PhotoUploadTicket
     {
@@ -28,6 +29,16 @@ class StartPhotoUpload
 
         if ($data->size > (int) config('convivio.max_upload_bytes')) {
             throw PhotoUploadRejected::tooLarge();
+        }
+
+        $perIp = (int) config('convivio.uploads_per_ip');
+
+        if ($perIp > 0 && Photo::query()->where('ip_hash', $data->ipHash)->count() >= $perIp) {
+            throw PhotoUploadRejected::ipQuotaReached();
+        }
+
+        if (! $this->quota->canStore($data->size)) {
+            throw PhotoUploadRejected::storageFull();
         }
 
         $rateKey = 'photo-upload:'.$data->ipHash;

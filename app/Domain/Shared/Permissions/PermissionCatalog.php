@@ -13,6 +13,8 @@ final class PermissionCatalog
 
     public const string PHOTOS_DELETE = 'photos.delete';
 
+    public const string TAGS_MANAGE = 'tags.manage';
+
     public const string ROLE_ADMIN = 'Administrador';
 
     public const string ROLE_MODERATOR = 'Moderador';
@@ -22,7 +24,7 @@ final class PermissionCatalog
      */
     public static function all(): array
     {
-        return [self::PHOTOS_VIEW, self::PHOTOS_MODERATE, self::PHOTOS_DELETE];
+        return [self::PHOTOS_VIEW, self::PHOTOS_MODERATE, self::PHOTOS_DELETE, self::TAGS_MANAGE];
     }
 
     /**

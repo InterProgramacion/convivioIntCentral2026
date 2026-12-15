@@ -42,11 +42,21 @@ R2 → **Manage R2 API Tokens → Create API token**:
 | `CONVIVIO_UPLOAD_TOKEN` | código que va en el QR (`https://<app>/?e=<token>`); vacío = abierto |
 | `CONVIVIO_MODERATION` | `post` (publica al instante) o `pre` (requiere aprobación) |
 | `CONVIVIO_UPLOADS_OPEN` | `false` para cerrar las subidas al terminar el evento |
+| `CONVIVIO_MAX_PHOTO_SIDE` | lado mayor en px al que el navegador reduce la foto (por defecto `2048`) |
+| `CONVIVIO_MAX_UPLOAD_MB` | peso máximo por archivo en MB (por defecto `5`) |
+| `CONVIVIO_UPLOADS_PER_WINDOW` | fotos por IP cada 10 minutos (por defecto `40`) |
+| `CONVIVIO_UPLOADS_PER_IP` | fotos por IP en todo el evento; `0` = sin límite. En el Wi-Fi del lugar todos comparten IP |
+| `CONVIVIO_STORAGE_LIMIT_GB` | al llegar a este total se cierran las subidas; `0` = sin límite (por defecto `9`, R2 gratis = 10 GB) |
+
+En Coolify, después de cambiar una variable hay que reiniciar la aplicación (**Restart**)
+para que el contenedor la tome; no hace falta cambiar código.
 
 ## 4. Servidor
 
 - `php artisan migrate --force && php artisan db:seed --force` (permisos y roles).
 - `php artisan convivio:admin <correo>` para crear el administrador.
+- Al agregar permisos nuevos (p. ej. `tags.manage` para **Etiquetas**), correr
+  `php artisan db:seed --class=PermissionSeeder --force` para que los roles existentes los reciban.
 - Scheduler activo (`schedule:run` cada minuto) para `photos:prune-stale`.
 
 ## Desarrollo local

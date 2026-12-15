@@ -30,9 +30,12 @@ class CompletePhotoUpload
             throw PhotoUploadRejected::missingFiles();
         }
 
+        // Las URLs firmadas no limitan el peso: se verifica el tamaño real de ambos archivos.
         $size = $storage->size($photo->path);
+        $thumbSize = $storage->size($photo->thumb_path);
+        $max = (int) config('convivio.max_upload_bytes');
 
-        if ($size > (int) config('convivio.max_upload_bytes')) {
+        if ($size > $max || $thumbSize > $max) {
             $storage->delete([$photo->path, $photo->thumb_path]);
             $photo->forceDelete();
 
@@ -41,6 +44,7 @@ class CompletePhotoUpload
 
         $photo->update([
             'size' => $size,
+            'thumb_size' => $thumbSize,
             'status' => $target,
             'published_at' => $target === PhotoStatus::Published ? now() : null,
         ]);

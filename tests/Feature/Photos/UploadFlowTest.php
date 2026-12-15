@@ -1,7 +1,6 @@
 <?php
 
 use App\Domain\Photos\Enums\PhotoStatus;
-use App\Domain\Photos\Enums\PhotoTag;
 use App\Domain\Photos\Enums\ReactionType;
 use App\Domain\Photos\Models\Photo;
 use App\Livewire\Gallery\Home;
@@ -51,7 +50,7 @@ it('issues signed upload urls and registers an uploading photo', function () {
     $photo = Photo::findOrFail($result['photo_id']);
     expect($photo->status)->toBe(PhotoStatus::Uploading)
         ->and($photo->caption)->toBe('¡Salud!')
-        ->and($photo->tag)->toBe(PhotoTag::Toast)
+        ->and($photo->tag)->toBe('brindis')
         ->and($photo->uploader_name)->toBe('Sofía - Mesa 4')
         ->and($photo->ip_hash)->not->toBeNull();
 });
@@ -169,6 +168,60 @@ it('rate limits uploads per visitor', function () {
     expect(startUpload()['ok'])->toBeTrue()
         ->and(startUpload()['ok'])->toBeTrue()
         ->and(startUpload()['ok'])->toBeFalse();
+});
+
+it('caps the total photos per visitor when configured', function () {
+    config(['convivio.uploads_per_ip' => 2]);
+
+    expect(startUpload()['ok'])->toBeTrue()
+        ->and(startUpload()['ok'])->toBeTrue()
+        ->and(startUpload())->toMatchArray(['ok' => false, 'message' => __('Ya alcanzaste el máximo de fotos permitidas. ¡Gracias por compartir!')]);
+});
+
+it('does not cap photos per visitor when the limit is zero', function () {
+    config(['convivio.uploads_per_ip' => 0]);
+
+    foreach (range(1, 3) as $i) {
+        expect(startUpload()['ok'])->toBeTrue();
+    }
+});
+
+it('closes uploads once the storage limit is reached', function () {
+    // 1 MB de límite; la foto existente ocupa 900 KB + miniatura.
+    config(['convivio.storage_limit_gb' => 1 / 1024, 'convivio.thumb_estimate_bytes' => 50_000]);
+    Photo::factory()->create(['size' => 900_000, 'thumb_size' => 60_000]);
+
+    expect(startUpload(['size' => 500_000]))->toMatchArray(['ok' => false, 'message' => __('El álbum del evento ya está lleno. ¡Gracias por compartir tus fotos!')]);
+});
+
+it('ignores deleted photos when measuring storage', function () {
+    config(['convivio.storage_limit_gb' => 1 / 1024, 'convivio.thumb_estimate_bytes' => 50_000]);
+    Photo::factory()->create(['size' => 900_000, 'thumb_size' => 60_000])->delete();
+
+    expect(startUpload(['size' => 500_000])['ok'])->toBeTrue();
+});
+
+it('records the thumbnail size and rejects oversized thumbnails', function () {
+    $photo = Photo::findOrFail(startUpload()['photo_id']);
+    Storage::disk('photos')->put($photo->path, 'x');
+    Storage::disk('photos')->put($photo->thumb_path, str_repeat('t', 300));
+
+    Livewire::test(Uploader::class)->call('completeUpload', $photo->id);
+    expect($photo->fresh()->thumb_size)->toBe(300);
+
+    config(['convivio.max_upload_bytes' => 100]);
+    $big = Photo::factory()->uploading()->create();
+    Storage::disk('photos')->put($big->path, 'x');
+    Storage::disk('photos')->put($big->thumb_path, str_repeat('t', 500));
+
+    Livewire::test(Uploader::class)->call('completeUpload', $big->id);
+    expect(Photo::withTrashed()->find($big->id))->toBeNull();
+});
+
+it('resizes photos in the browser to the configured side', function () {
+    config(['convivio.max_photo_side' => 1600]);
+
+    Livewire::test(Uploader::class)->assertSeeHtml('maxSide: 1600');
 });
 
 it('prunes uploads that were never completed', function () {
