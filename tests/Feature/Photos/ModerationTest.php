@@ -96,5 +96,8 @@ it('creates an admin from the console', function () {
     $this->artisan('convivio:admin', ['email' => 'Admin@Example.com', '--no-interaction' => true])
         ->assertSuccessful();
 
-    expect(User::where('email', 'admin@example.com')->first()?->can(PermissionCatalog::PHOTOS_DELETE))->toBeTrue();
+    $admin = User::where('email', 'admin@example.com')->firstOrFail();
+
+    expect($admin->can(PermissionCatalog::PHOTOS_DELETE))->toBeTrue()
+        ->and($admin->hasVerifiedEmail())->toBeTrue();
 });

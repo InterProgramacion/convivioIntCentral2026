@@ -35,11 +35,14 @@ class CreateAdminCommand extends Command
         $generated = $password === '';
         $password = $generated ? Str::password(16) : $password;
 
-        $user = User::updateOrCreate(['email' => $email], [
+        $user = User::firstOrNew(['email' => $email]);
+
+        // forceFill: email_verified_at no es asignable en masa en User.
+        $user->forceFill([
             'name' => (string) $this->option('name'),
             'password' => Hash::make($password),
             'email_verified_at' => now(),
-        ]);
+        ])->save();
 
         $user->syncRoles([$role]);
 
