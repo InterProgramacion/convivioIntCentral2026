@@ -51,7 +51,8 @@ return [
         'photos' => [
             'driver' => 'local',
             'root' => storage_path('app/photos'),
-            'url' => rtrim((string) env('APP_URL', 'http://localhost'), '/').'/media',
+            // Relativa: funciona igual desde localhost, la IP de la red local o un túnel.
+            'url' => '/media',
             'visibility' => 'public',
             'serve' => true,
             'throw' => false,
