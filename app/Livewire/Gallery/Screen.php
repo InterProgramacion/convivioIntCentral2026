@@ -22,6 +22,7 @@ class Screen extends Component
     public function fetchSlides(): array
     {
         return Photo::query()
+            ->with('photoTag')
             ->published()
             ->latest('published_at')
             ->limit(200)

@@ -1,7 +1,6 @@
 <?php
 
 use App\Domain\Photos\Enums\PhotoStatus;
-use App\Domain\Photos\Enums\PhotoTag;
 use App\Domain\Photos\Enums\ReactionType;
 use App\Domain\Photos\Models\Photo;
 use App\Livewire\Gallery\Home;
@@ -51,7 +50,7 @@ it('issues signed upload urls and registers an uploading photo', function () {
     $photo = Photo::findOrFail($result['photo_id']);
     expect($photo->status)->toBe(PhotoStatus::Uploading)
         ->and($photo->caption)->toBe('¡Salud!')
-        ->and($photo->tag)->toBe(PhotoTag::Toast)
+        ->and($photo->tag)->toBe('brindis')
         ->and($photo->uploader_name)->toBe('Sofía - Mesa 4')
         ->and($photo->ip_hash)->not->toBeNull();
 });

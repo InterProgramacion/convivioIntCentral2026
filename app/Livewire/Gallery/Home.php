@@ -54,6 +54,7 @@ class Home extends Component
     public function photos(): Collection
     {
         return Photo::query()
+            ->with('photoTag')
             ->published()
             ->latest('published_at')
             ->limit($this->perPage)

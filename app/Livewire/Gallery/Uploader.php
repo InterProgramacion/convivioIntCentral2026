@@ -6,10 +6,10 @@ use App\Domain\Photos\Actions\CompletePhotoUpload;
 use App\Domain\Photos\Actions\StartPhotoUpload;
 use App\Domain\Photos\DTOs\PhotoUploadData;
 use App\Domain\Photos\Enums\PhotoStatus;
-use App\Domain\Photos\Enums\PhotoTag;
 use App\Domain\Photos\Exceptions\InvalidPhotoTransition;
 use App\Domain\Photos\Exceptions\PhotoUploadRejected;
 use App\Domain\Photos\Models\Photo;
+use App\Domain\Photos\Models\PhotoTag;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\Locked;
@@ -38,7 +38,7 @@ class Uploader extends Component
                 'width' => ['nullable', 'integer', 'min:1', 'max:20000'],
                 'height' => ['nullable', 'integer', 'min:1', 'max:20000'],
                 'caption' => ['nullable', 'string', 'max:140'],
-                'tag' => ['nullable', Rule::enum(PhotoTag::class)],
+                'tag' => ['nullable', 'string', Rule::exists('photo_tags', 'slug')->where('is_active', true)],
                 'uploader_name' => ['required', 'string', 'max:60'],
             ],
             [
@@ -60,7 +60,7 @@ class Uploader extends Component
                 height: isset($data['height']) ? (int) $data['height'] : null,
                 uploaderName: filled($data['uploader_name'] ?? null) ? trim($data['uploader_name']) : null,
                 caption: filled($data['caption'] ?? null) ? trim($data['caption']) : null,
-                tag: isset($data['tag']) ? PhotoTag::from($data['tag']) : null,
+                tag: $data['tag'] ?? null,
                 token: $this->token,
                 ipHash: hash('sha256', (string) request()->ip().'|'.config('app.key')),
             ));
@@ -97,7 +97,7 @@ class Uploader extends Component
     {
         return view('livewire.gallery.uploader', [
             'needsApproval' => config('convivio.moderation') === 'pre',
-            'tags' => PhotoTag::cases(),
+            'tags' => PhotoTag::query()->active()->ordered()->get(),
         ]);
     }
 }

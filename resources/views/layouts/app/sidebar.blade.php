@@ -20,6 +20,11 @@
                             {{ __('Código QR') }}
                         </flux:sidebar.item>
                     @endcan
+                    @can('tags.manage')
+                        <flux:sidebar.item icon="tag" :href="route('admin.tags')" :current="request()->routeIs('admin.tags')" wire:navigate>
+                            {{ __('Etiquetas') }}
+                        </flux:sidebar.item>
+                    @endcan
                 </flux:sidebar.group>
             </flux:sidebar.nav>
 

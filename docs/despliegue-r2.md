@@ -55,6 +55,8 @@ para que el contenedor la tome; no hace falta cambiar código.
 
 - `php artisan migrate --force && php artisan db:seed --force` (permisos y roles).
 - `php artisan convivio:admin <correo>` para crear el administrador.
+- Al agregar permisos nuevos (p. ej. `tags.manage` para **Etiquetas**), correr
+  `php artisan db:seed --class=PermissionSeeder --force` para que los roles existentes los reciban.
 - Scheduler activo (`schedule:run` cada minuto) para `photos:prune-stale`.
 
 ## Desarrollo local

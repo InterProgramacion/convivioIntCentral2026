@@ -90,7 +90,7 @@
                                 >
                                 @if ($photo->tag)
                                     <span class="absolute top-2 right-2 rounded-full bg-black/55 px-2 py-0.5 text-[10px] font-semibold text-paper backdrop-blur-xs">
-                                        {{ $photo->tag->label() }}
+                                        {{ $photo->tagLabel() }}
                                     </span>
                                 @endif
                             </button>

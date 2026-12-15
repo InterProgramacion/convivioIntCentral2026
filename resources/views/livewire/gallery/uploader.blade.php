@@ -1,4 +1,4 @@
-<div x-data="photoUploader({ maxSide: {{ (int) config('convivio.max_photo_side') }}, thumbSide: 640, defaultTag: '{{ $tags[0]->value }}' })">
+<div x-data="photoUploader({ maxSide: {{ (int) config('convivio.max_photo_side') }}, thumbSide: 640, defaultTag: @js($tags->first()?->slug) })">
     {{-- Botón flotante --}}
     <button
         type="button"
@@ -83,23 +83,25 @@
                         >
                     </div>
 
-                    {{-- 4. Etiqueta --}}
+                    {{-- 4. Etiqueta (se administran en el panel) --}}
+                    @if ($tags->isNotEmpty())
                     <div>
                         <span class="mb-1.5 block text-xs font-bold tracking-wider text-slate-500 uppercase">4. {{ __('Elige una etiqueta') }}</span>
                         <div class="flex flex-wrap gap-2">
                             @foreach ($tags as $tag)
                                 <button
                                     type="button"
-                                    x-on:click="tag = '{{ $tag->value }}'"
-                                    x-bind:aria-pressed="tag === '{{ $tag->value }}'"
-                                    x-bind:class="tag === '{{ $tag->value }}' ? 'bg-red-600 text-white border-red-600' : 'bg-slate-100 text-slate-700 border-slate-200 hover:bg-slate-200'"
+                                    x-on:click="tag = @js($tag->slug)"
+                                    x-bind:aria-pressed="tag === @js($tag->slug)"
+                                    x-bind:class="tag === @js($tag->slug) ? 'bg-red-600 text-white border-red-600' : 'bg-slate-100 text-slate-700 border-slate-200 hover:bg-slate-200'"
                                     class="rounded-full border px-3 py-1.5 text-xs font-semibold transition"
                                 >
-                                    {{ $tag->label() }} {{ $tag->emoji() }}
+                                    {{ $tag->label() }} {{ $tag->emoji }}
                                 </button>
                             @endforeach
                         </div>
                     </div>
+                    @endif
 
                     {{-- Estado --}}
                     <div x-show="busy" class="space-y-1">

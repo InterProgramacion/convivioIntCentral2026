@@ -3,7 +3,6 @@
 namespace App\Domain\Photos\Models;
 
 use App\Domain\Photos\Enums\PhotoStatus;
-use App\Domain\Photos\Enums\PhotoTag;
 use App\Domain\Photos\Enums\ReactionType;
 use App\Models\User;
 use Database\Factories\PhotoFactory;
@@ -29,7 +28,8 @@ use Illuminate\Support\Facades\Storage;
  * @property int|null $height
  * @property string|null $uploader_name
  * @property string|null $caption
- * @property PhotoTag|null $tag
+ * @property string|null $tag
+ * @property-read PhotoTag|null $photoTag
  * @property int $reactions_tree
  * @property int $reactions_toast
  * @property int $reactions_heart
@@ -55,7 +55,6 @@ class Photo extends Model
     {
         return [
             'status' => PhotoStatus::class,
-            'tag' => PhotoTag::class,
             'reactions_tree' => 'integer',
             'reactions_toast' => 'integer',
             'reactions_heart' => 'integer',
@@ -119,10 +118,30 @@ class Photo extends Model
             'thumb' => $this->thumbUrl(),
             'author' => $this->uploader_name,
             'message' => $this->caption,
-            'tag' => $this->tag?->label(),
+            'tag' => $this->tagLabel(),
             'time' => $this->published_at?->diffForHumans(),
             'reactions' => $this->reactionCounts(),
         ];
+    }
+
+    /**
+     * @return BelongsTo<PhotoTag, $this>
+     */
+    public function photoTag(): BelongsTo
+    {
+        return $this->belongsTo(PhotoTag::class, 'tag', 'slug');
+    }
+
+    /**
+     * Etiqueta visible; si la etiqueta se eliminó del panel se muestra el slug guardado.
+     */
+    public function tagLabel(): ?string
+    {
+        if ($this->tag === null) {
+            return null;
+        }
+
+        return $this->photoTag?->label() ?? '#'.$this->tag;
     }
 
     public function url(): string
