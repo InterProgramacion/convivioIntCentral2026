@@ -6,6 +6,7 @@ use App\Domain\Photos\Actions\CompletePhotoUpload;
 use App\Domain\Photos\Actions\StartPhotoUpload;
 use App\Domain\Photos\DTOs\PhotoUploadData;
 use App\Domain\Photos\Enums\PhotoStatus;
+use App\Domain\Photos\Enums\PhotoTag;
 use App\Domain\Photos\Exceptions\InvalidPhotoTransition;
 use App\Domain\Photos\Exceptions\PhotoUploadRejected;
 use App\Domain\Photos\Models\Photo;
@@ -23,8 +24,6 @@ class Uploader extends Component
     #[Locked]
     public ?string $token = null;
 
-    public string $uploaderName = '';
-
     /**
      * @param  array<string, mixed>  $meta
      * @return array<string, mixed>
@@ -32,14 +31,18 @@ class Uploader extends Component
     public function startUpload(array $meta, StartPhotoUpload $action): array
     {
         $validated = Validator::make(
-            [...$meta, 'uploader_name' => $this->uploaderName],
+            [...$meta, 'uploader_name' => is_string($meta['uploader_name'] ?? null) ? trim($meta['uploader_name']) : null],
             [
                 'mime' => ['required', 'string', Rule::in(config('convivio.allowed_mimes'))],
                 'size' => ['required', 'integer', 'min:1'],
                 'width' => ['nullable', 'integer', 'min:1', 'max:20000'],
                 'height' => ['nullable', 'integer', 'min:1', 'max:20000'],
                 'caption' => ['nullable', 'string', 'max:140'],
-                'uploader_name' => ['nullable', 'string', 'max:60'],
+                'tag' => ['nullable', Rule::enum(PhotoTag::class)],
+                'uploader_name' => ['required', 'string', 'max:60'],
+            ],
+            [
+                'uploader_name.required' => __('Escribe tu nombre o tu mesa para firmar la foto.'),
             ],
         );
 
@@ -57,6 +60,7 @@ class Uploader extends Component
                 height: isset($data['height']) ? (int) $data['height'] : null,
                 uploaderName: filled($data['uploader_name'] ?? null) ? trim($data['uploader_name']) : null,
                 caption: filled($data['caption'] ?? null) ? trim($data['caption']) : null,
+                tag: isset($data['tag']) ? PhotoTag::from($data['tag']) : null,
                 token: $this->token,
                 ipHash: hash('sha256', (string) request()->ip().'|'.config('app.key')),
             ));
@@ -93,6 +97,7 @@ class Uploader extends Component
     {
         return view('livewire.gallery.uploader', [
             'needsApproval' => config('convivio.moderation') === 'pre',
+            'tags' => PhotoTag::cases(),
         ]);
     }
 }

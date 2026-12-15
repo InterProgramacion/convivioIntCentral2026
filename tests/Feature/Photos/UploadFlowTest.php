@@ -1,6 +1,8 @@
 <?php
 
 use App\Domain\Photos\Enums\PhotoStatus;
+use App\Domain\Photos\Enums\PhotoTag;
+use App\Domain\Photos\Enums\ReactionType;
 use App\Domain\Photos\Models\Photo;
 use App\Livewire\Gallery\Home;
 use App\Livewire\Gallery\Uploader;
@@ -15,7 +17,7 @@ beforeEach(function () {
 function startUpload(array $meta = [], ?string $token = null): array
 {
     return Livewire::test(Uploader::class, ['token' => $token])
-        ->call('startUpload', [...['mime' => 'image/jpeg', 'size' => 500_000, 'width' => 2048, 'height' => 1536], ...$meta])
+        ->call('startUpload', [...['mime' => 'image/jpeg', 'size' => 500_000, 'width' => 2048, 'height' => 1536, 'uploader_name' => 'Sofía - Mesa 4'], ...$meta])
         ->effects['returns'][0];
 }
 
@@ -25,7 +27,7 @@ it('shows the gallery home page', function () {
     $this->get(route('home'))
         ->assertOk()
         ->assertSee(config('convivio.event_name'))
-        ->assertSeeText('2 fotos');
+        ->assertSeeText('2 fotos en vivo');
 });
 
 it('only lists published photos in the gallery', function () {
@@ -40,7 +42,7 @@ it('only lists published photos in the gallery', function () {
 });
 
 it('issues signed upload urls and registers an uploading photo', function () {
-    $result = startUpload(['caption' => 'Brindis']);
+    $result = startUpload(['caption' => '¡Salud!', 'tag' => 'brindis']);
 
     expect($result['ok'])->toBeTrue()
         ->and($result['url'])->toContain('originals/')
@@ -48,7 +50,9 @@ it('issues signed upload urls and registers an uploading photo', function () {
 
     $photo = Photo::findOrFail($result['photo_id']);
     expect($photo->status)->toBe(PhotoStatus::Uploading)
-        ->and($photo->caption)->toBe('Brindis')
+        ->and($photo->caption)->toBe('¡Salud!')
+        ->and($photo->tag)->toBe(PhotoTag::Toast)
+        ->and($photo->uploader_name)->toBe('Sofía - Mesa 4')
         ->and($photo->ip_hash)->not->toBeNull();
 });
 
@@ -116,7 +120,7 @@ it('remembers a valid QR token in the session and shows the uploader', function 
     $this->get(route('home'))->assertSeeText('escanea el código QR');
 
     $this->get(route('home', ['e' => 'secreto-qr']))->assertSessionHas(Home::TOKEN_SESSION_KEY, 'secreto-qr');
-    $this->get(route('home'))->assertSeeText('Subir fotos');
+    $this->get(route('home'))->assertSeeText('Subir mi foto');
 });
 
 it('rejects uploads when uploads are closed', function () {
@@ -129,6 +133,34 @@ it('rejects uploads when uploads are closed', function () {
 it('rejects unsupported file types', function () {
     expect(startUpload(['mime' => 'application/pdf']))->toMatchArray(['ok' => false]);
     expect(Photo::count())->toBe(0);
+});
+
+it('requires a name or table to sign the photo', function () {
+    expect(startUpload(['uploader_name' => '  ']))->toMatchArray(['ok' => false]);
+    expect(Photo::count())->toBe(0);
+});
+
+it('rejects unknown tags', function () {
+    expect(startUpload(['tag' => 'otra']))->toMatchArray(['ok' => false]);
+});
+
+it('counts one reaction per visitor and type, and toggles it off', function () {
+    $photo = Photo::factory()->create();
+
+    $first = Livewire::test(Home::class)->call('react', $photo->id, ReactionType::Heart->value);
+    expect($first->effects['returns'][0]['reactions']['heart'])->toBe(1)
+        ->and($photo->fresh()->reactions_heart)->toBe(1);
+
+    Livewire::test(Home::class)->call('react', $photo->id, ReactionType::Heart->value);
+    expect($photo->fresh()->reactions_heart)->toBe(0);
+});
+
+it('ignores reactions to photos that are not published', function () {
+    $photo = Photo::factory()->hidden()->create();
+
+    Livewire::test(Home::class)->call('react', $photo->id, ReactionType::Tree->value)->assertReturned(null);
+
+    expect($photo->fresh()->reactions_tree)->toBe(0);
 });
 
 it('rate limits uploads per visitor', function () {

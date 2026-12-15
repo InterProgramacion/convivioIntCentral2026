@@ -19,6 +19,11 @@ return new class extends Migration
             $table->unsignedSmallInteger('height')->nullable();
             $table->string('uploader_name', 60)->nullable();
             $table->string('caption', 140)->nullable();
+            $table->string('tag', 20)->nullable()->index();
+            $table->unsignedInteger('reactions_tree')->default(0);
+            $table->unsignedInteger('reactions_toast')->default(0);
+            $table->unsignedInteger('reactions_heart')->default(0);
+            $table->unsignedInteger('reactions_laugh')->default(0);
             $table->string('status', 20)->index();
             $table->string('ip_hash', 64)->nullable()->index();
             $table->foreignId('moderated_by')->nullable()->constrained('users')->nullOnDelete();

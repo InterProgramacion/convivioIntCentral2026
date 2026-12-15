@@ -3,6 +3,7 @@
 namespace Database\Factories;
 
 use App\Domain\Photos\Enums\PhotoStatus;
+use App\Domain\Photos\Enums\PhotoTag;
 use App\Domain\Photos\Models\Photo;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Str;
@@ -28,6 +29,7 @@ class PhotoFactory extends Factory
             'height' => 1536,
             'uploader_name' => fake()->firstName(),
             'caption' => null,
+            'tag' => fake()->randomElement(PhotoTag::cases()),
             'status' => PhotoStatus::Published,
             'published_at' => now(),
         ];

@@ -1,61 +1,126 @@
-<div
-    x-data="photoUploader({ maxSide: 2560, thumbSide: 640 })"
-    class="-mt-6 relative z-10 rounded-cmms border border-white/10 bg-night-soft/95 p-4 shadow-xl backdrop-blur sm:p-6"
->
-    <div class="flex flex-col gap-4 sm:flex-row sm:items-end">
-        <div class="flex-1">
-            <flux:input
-                wire:model.blur="uploaderName"
-                :label="__('Tu nombre (opcional)')"
-                :placeholder="__('Para que sepan quién tomó la foto')"
-                maxlength="60"
-                autocomplete="given-name"
-            />
-        </div>
+<div x-data="photoUploader({ maxSide: 2560, thumbSide: 640, defaultTag: '{{ $tags[0]->value }}' })">
+    {{-- Botón flotante --}}
+    <button
+        type="button"
+        x-on:click="openModal()"
+        class="fixed right-6 bottom-6 z-40 flex items-center gap-2.5 rounded-full border-2 border-kraft bg-linear-to-r from-red-700 to-red-600 px-5 py-3.5 text-base font-bold text-paper shadow-2xl transition hover:scale-105 active:scale-95"
+        data-test="open-uploader"
+    >
+        <span>{{ __('Subir mi foto') }}</span>
+        <span class="text-xl" aria-hidden="true">📸</span>
+    </button>
 
-        <input
-            x-ref="files"
-            type="file"
-            accept="image/*"
-            multiple
-            class="hidden"
-            x-on:change="handle($event.target.files); $event.target.value = ''"
-            data-test="photo-input"
+    {{-- Modal de subida --}}
+    <div
+            x-show="open"
+            x-transition.opacity
+            x-on:keydown.escape.window="closeModal()"
+            class="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="upload-title"
+            x-cloak
         >
-
-        <flux:button
-            variant="primary"
-            icon="camera"
-            class="w-full sm:w-auto"
-            x-on:click="$refs.files.click()"
-            x-bind:disabled="busy"
-        >
-            {{ __('Subir fotos') }}
-        </flux:button>
-    </div>
-
-    @if ($needsApproval)
-        <p class="mt-3 text-xs text-white/60">{{ __('Las fotos aparecen en la galería cuando un moderador las aprueba.') }}</p>
-    @endif
-
-    <ul class="mt-4 flex flex-col gap-2" x-show="items.length" x-cloak>
-        <template x-for="item in items" :key="item.key">
-            <li class="flex items-center gap-3 rounded-cmms bg-white/5 p-2">
-                <img x-bind:src="item.preview" alt="" class="size-12 shrink-0 rounded-cmms object-cover" x-show="item.preview">
-                <div class="min-w-0 flex-1">
-                    <p class="truncate text-sm" x-text="item.name"></p>
-                    <div class="mt-1 h-1.5 overflow-hidden rounded-full bg-white/10" x-show="item.state === 'uploading' || item.state === 'processing'">
-                        <div class="h-full bg-festive transition-all" x-bind:style="`width: ${item.progress}%`"></div>
+            <div class="animate-pop-in w-full max-w-lg overflow-hidden rounded-3xl border border-slate-100 bg-white font-jakarta text-slate-900 shadow-2xl" x-on:click.outside="closeModal()">
+                <div class="flex items-center justify-between bg-linear-to-r from-red-700 via-red-600 to-emerald-800 px-6 py-4 text-white">
+                    <div>
+                        <h3 id="upload-title" class="text-lg font-bold">{{ __('Comparte tu momento navideño') }} 🎄</h3>
+                        <p class="text-xs text-white/80">
+                            {{ $needsApproval ? __('Aparecerá en el muro cuando la aprueben') : __('Aparecerá al instante en el muro del convivio') }}
+                        </p>
                     </div>
-                    <p class="mt-0.5 text-xs" x-bind:class="item.state === 'error' ? 'text-red-300' : 'text-white/60'" x-text="item.message"></p>
+                    <button type="button" x-on:click="closeModal()" class="flex size-8 items-center justify-center rounded-full bg-white/15 font-bold text-white transition hover:bg-white/25" aria-label="{{ __('Cerrar') }}">✕</button>
                 </div>
-                <span x-show="item.state === 'done'" class="text-success" aria-hidden="true">
-                    <flux:icon.check-circle class="size-6" />
-                </span>
-                <button type="button" x-show="item.state === 'error'" x-on:click="retry(item)" class="text-xs font-medium text-festive underline">
-                    {{ __('Reintentar') }}
-                </button>
-            </li>
-        </template>
-    </ul>
+
+                <form x-on:submit.prevent="submit()" class="max-h-[82vh] space-y-4 overflow-y-auto p-6">
+                    {{-- 1. Foto --}}
+                    <div>
+                        <span class="mb-2 block text-xs font-bold tracking-wider text-slate-500 uppercase">1. {{ __('Elige o toma una foto') }}</span>
+
+                        <div class="grid grid-cols-2 gap-3">
+                            <label class="flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-emerald-400 bg-emerald-50/60 p-3 text-center transition hover:bg-emerald-50">
+                                <span class="mb-1 text-2xl" aria-hidden="true">📱</span>
+                                <span class="text-xs font-bold text-emerald-900">{{ __('Desde mi teléfono') }}</span>
+                                <span class="text-[11px] text-emerald-700">{{ __('Cámara o galería') }}</span>
+                                <input type="file" accept="image/*" class="sr-only" x-on:change="pick($event.target.files[0]); $event.target.value = ''" data-test="photo-input">
+                            </label>
+
+                            <div class="relative flex h-28 items-center justify-center overflow-hidden rounded-2xl border border-slate-200 bg-slate-100">
+                                <template x-if="preview">
+                                    <img x-bind:src="preview" alt="" class="size-full object-cover">
+                                </template>
+                                <span x-show="!preview" class="text-3xl text-slate-300" aria-hidden="true">🖼️</span>
+                                <span class="absolute right-1.5 bottom-1.5 rounded-full bg-black/60 px-2 py-0.5 text-[10px] text-white">{{ __('Vista previa') }}</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    {{-- 2. Nombre --}}
+                    <div>
+                        <label for="guest-name" class="mb-1 block text-xs font-bold tracking-wider text-slate-500 uppercase">2. {{ __('Tu nombre o mesa') }}</label>
+                        <input
+                            id="guest-name"
+                            type="text"
+                            x-model="name"
+                            maxlength="60"
+                            required
+                            autocomplete="given-name"
+                            placeholder="{{ __('Ej. Sofía M. - Mesa 4') }}"
+                            class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm outline-none focus:border-red-500 focus:ring-2 focus:ring-red-500"
+                        >
+                    </div>
+
+                    {{-- 3. Dedicatoria --}}
+                    <div>
+                        <label for="guest-message" class="mb-1 block text-xs font-bold tracking-wider text-slate-500 uppercase">3. {{ __('Dedicatoria o mensaje corto') }}</label>
+                        <input
+                            id="guest-message"
+                            type="text"
+                            x-model="caption"
+                            maxlength="85"
+                            placeholder="{{ __('¡Feliz Navidad a todo el equipo!') }} 🥂✨"
+                            class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm outline-none focus:border-red-500 focus:ring-2 focus:ring-red-500"
+                        >
+                    </div>
+
+                    {{-- 4. Etiqueta --}}
+                    <div>
+                        <span class="mb-1.5 block text-xs font-bold tracking-wider text-slate-500 uppercase">4. {{ __('Elige una etiqueta') }}</span>
+                        <div class="flex flex-wrap gap-2">
+                            @foreach ($tags as $tag)
+                                <button
+                                    type="button"
+                                    x-on:click="tag = '{{ $tag->value }}'"
+                                    x-bind:aria-pressed="tag === '{{ $tag->value }}'"
+                                    x-bind:class="tag === '{{ $tag->value }}' ? 'bg-red-600 text-white border-red-600' : 'bg-slate-100 text-slate-700 border-slate-200 hover:bg-slate-200'"
+                                    class="rounded-full border px-3 py-1.5 text-xs font-semibold transition"
+                                >
+                                    {{ $tag->label() }} {{ $tag->emoji() }}
+                                </button>
+                            @endforeach
+                        </div>
+                    </div>
+
+                    {{-- Estado --}}
+                    <div x-show="busy" class="space-y-1">
+                        <div class="h-2 overflow-hidden rounded-full bg-slate-100">
+                            <div class="h-full bg-linear-to-r from-emerald-600 to-teal-700 transition-all" x-bind:style="`width: ${progress}%`"></div>
+                        </div>
+                        <p class="text-xs text-slate-500" x-text="status"></p>
+                    </div>
+                    <p x-show="error" x-text="error" class="rounded-xl bg-red-50 px-3 py-2 text-sm font-medium text-red-700" role="alert"></p>
+
+                    <div class="pt-2">
+                        <button
+                            type="submit"
+                            x-bind:disabled="busy"
+                            class="w-full rounded-2xl bg-linear-to-r from-emerald-600 to-teal-700 py-3.5 text-sm font-bold text-white shadow-lg transition hover:from-emerald-700 hover:to-teal-800 active:scale-[0.98] disabled:opacity-60"
+                        >
+                            <span x-show="!busy">{{ __('Publicar en el muro') }} 🚀</span>
+                            <span x-show="busy">{{ __('Publicando…') }}</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+    </div>
 </div>

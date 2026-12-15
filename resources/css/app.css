@@ -31,11 +31,16 @@
     --color-success: #16a34a;
     --color-danger: #dc2626;
 
-    /* Convivio: noche festiva */
-    --color-night: #071a2e;
-    --color-night-soft: #0c2744;
-    --color-festive: #f4c95d;
-    --color-festive-soft: #fbe7b0;
+    /* Convivio: Muro Polaroid navideño */
+    --font-jakarta: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+    --font-hand: 'Caveat', cursive;
+
+    --color-pine: #1b4332;
+    --color-pine-dark: #132e22;
+    --color-paper: #fdf8f5;
+    --color-kraft: #d4a373;
+    --color-berry: #9b2226;
+    --color-festive: #ffd166;
 
     --radius-cmms: 3px;
 
@@ -48,7 +53,7 @@
     .dark {
         --color-accent: var(--color-festive);
         --color-accent-content: var(--color-festive);
-        --color-accent-foreground: var(--color-night);
+        --color-accent-foreground: var(--color-pine-dark);
     }
 }
 
@@ -81,25 +86,95 @@ select:focus[data-flux-control] {
     @apply size-4;
 } */
 
-/* Galería: columnas tipo masonry sin JS */
-.photo-masonry {
-    column-gap: 0.75rem;
-    columns: 2;
+/* ==========================================
+   Muro Polaroid
+   ========================================== */
+.wall-board {
+    background-color: var(--color-pine);
+    background-image:
+        radial-gradient(rgb(255 255 255 / 0.04) 1px, transparent 0),
+        linear-gradient(to bottom, var(--color-pine-dark), var(--color-pine) 30%, #143627);
+    background-size: 24px 24px, 100% 100%;
 }
 
-@media (min-width: 768px) {
-    .photo-masonry { columns: 3; }
+/* Serie de luces navideñas */
+.christmas-lights {
+    display: flex;
+    justify-content: space-around;
+    padding: 0 10px;
+    overflow: hidden;
+    pointer-events: none;
 }
 
-@media (min-width: 1280px) {
-    .photo-masonry { columns: 4; }
+.light-bulb {
+    position: relative;
+    width: 12px;
+    height: 20px;
+    margin-top: 6px;
+    border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+    animation: twinkle 1.8s infinite alternate;
 }
 
-@keyframes photo-in {
-    from { opacity: 0; transform: translateY(8px) scale(0.98); }
-    to { opacity: 1; transform: none; }
+.light-bulb::before {
+    content: '';
+    position: absolute;
+    top: -5px;
+    left: 3px;
+    width: 6px;
+    height: 6px;
+    background: #222;
+    border-radius: 2px;
 }
 
-.photo-in {
-    animation: photo-in 0.5s ease-out both;
+.light-bulb:nth-child(4n + 1) { background: #ff4d4d; box-shadow: 0 4px 15px #ff4d4d; animation-delay: 0.1s; }
+.light-bulb:nth-child(4n + 2) { background: #ffd166; box-shadow: 0 4px 15px #ffd166; animation-delay: 0.5s; }
+.light-bulb:nth-child(4n + 3) { background: #06d6a0; box-shadow: 0 4px 15px #06d6a0; animation-delay: 0.9s; }
+.light-bulb:nth-child(4n + 4) { background: #4cc9f0; box-shadow: 0 4px 15px #4cc9f0; animation-delay: 1.3s; }
+
+@keyframes twinkle {
+    from { opacity: 0.45; transform: scale(0.95); }
+    to { opacity: 1; transform: scale(1.08); }
+}
+
+/* Polaroid con cinta adhesiva */
+.polaroid {
+    transform: rotate(var(--tilt, 0deg));
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    box-shadow: 0 12px 28px rgb(0 0 0 / 0.45);
+}
+
+.polaroid:hover {
+    transform: rotate(0deg) scale(1.02);
+    box-shadow: 0 18px 36px rgb(0 0 0 / 0.6);
+    z-index: 20;
+}
+
+.washi-tape {
+    position: absolute;
+    top: -12px;
+    left: 50%;
+    z-index: 10;
+    width: 85px;
+    height: 24px;
+    transform: translateX(-50%) rotate(-2deg);
+    background-color: rgb(212 163 115 / 0.78);
+    backdrop-filter: blur(2px);
+    box-shadow: 0 1px 3px rgb(0 0 0 / 0.2);
+    border-left: 2px dashed rgb(255 255 255 / 0.4);
+    border-right: 2px dashed rgb(255 255 255 / 0.4);
+}
+
+/* Usa scale/translate (no transform) para no pisar la inclinación de la Polaroid. */
+@keyframes pop-in {
+    from { opacity: 0; scale: 0.88; translate: 0 16px; }
+    to { opacity: 1; scale: 1; translate: 0 0; }
+}
+
+.animate-pop-in {
+    animation: pop-in 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .light-bulb, .animate-pop-in { animation: none; }
+    .polaroid, .polaroid:hover { transition: none; }
 }

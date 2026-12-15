@@ -2,6 +2,8 @@
 
 namespace App\Livewire\Gallery;
 
+use App\Domain\Photos\Actions\ReactToPhoto;
+use App\Domain\Photos\Enums\ReactionType;
 use App\Domain\Photos\Models\Photo;
 use App\Domain\Photos\Support\UploadGate;
 use Illuminate\Database\Eloquent\Collection;
@@ -64,6 +66,33 @@ class Home extends Component
         return Photo::query()->published()->count();
     }
 
+    /**
+     * @return list<string>
+     */
+    #[Computed]
+    public function myReactions(): array
+    {
+        return ReactToPhoto::givenBy(session()->driver());
+    }
+
+    /**
+     * @return array{reacted: bool, reactions: array<string, int>}|null
+     */
+    public function react(string $photoId, string $type, ReactToPhoto $action): ?array
+    {
+        $photo = Photo::query()->published()->find($photoId);
+        $reaction = ReactionType::tryFrom($type);
+
+        if ($photo === null || $reaction === null) {
+            return null;
+        }
+
+        $result = $action->handle($photo, $reaction, session()->driver());
+        unset($this->photos, $this->myReactions);
+
+        return $result;
+    }
+
     public function loadMore(): void
     {
         $this->perPage += 24;
@@ -77,7 +106,9 @@ class Home extends Component
 
     public function render(): mixed
     {
-        return view('livewire.gallery.home')
+        return view('livewire.gallery.home', [
+            'reactionTypes' => ReactionType::cases(),
+        ])
             ->title(config('convivio.event_name'));
     }
 }

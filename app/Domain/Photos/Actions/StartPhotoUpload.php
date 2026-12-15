@@ -52,6 +52,7 @@ class StartPhotoUpload
             'height' => $data->height,
             'uploader_name' => $data->uploaderName,
             'caption' => $data->caption,
+            'tag' => $data->tag,
             'status' => PhotoStatus::Uploading,
             'ip_hash' => $data->ipHash,
         ]);

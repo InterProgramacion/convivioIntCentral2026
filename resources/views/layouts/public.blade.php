@@ -2,9 +2,9 @@
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="dark">
     <head>
         @include('partials.head')
-        <meta name="theme-color" content="#071a2e">
+        <meta name="theme-color" content="#132e22">
     </head>
-    <body class="min-h-svh bg-night text-white antialiased">
+    <body class="wall-board min-h-svh font-jakarta text-stone-900 antialiased">
         {{ $slot }}
 
         @persist('toast')

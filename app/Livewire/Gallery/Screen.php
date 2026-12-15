@@ -16,7 +16,7 @@ class Screen extends Component
     /**
      * Lo llama el navegador cada cierto tiempo para agregar fotos nuevas.
      *
-     * @return array<int, array{id: string, url: string, name: string|null, caption: string|null}>
+     * @return array<int, array{id: string, url: string, thumb: string, author: string|null, message: string|null, tag: string|null, time: string|null, reactions: array<string, int>}>
      */
     public function fetchSlides(): array
     {
@@ -25,12 +25,7 @@ class Screen extends Component
             ->latest('published_at')
             ->limit(200)
             ->get()
-            ->map(fn (Photo $photo): array => [
-                'id' => $photo->id,
-                'url' => $photo->url(),
-                'name' => $photo->uploader_name,
-                'caption' => $photo->caption,
-            ])
+            ->map(fn (Photo $photo): array => $photo->toWallArray())
             ->values()
             ->all();
     }
