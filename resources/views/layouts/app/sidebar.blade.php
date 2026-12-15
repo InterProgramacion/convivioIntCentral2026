@@ -4,7 +4,7 @@
         @include('partials.head')
     </head>
     <body class="min-h-screen bg-white dark:bg-zinc-800">
-        <flux:sidebar sticky collapsible="mobile" class="border-e border-zinc-200 bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900">
+        <flux:sidebar sticky collapsible="mobile" class="print:hidden border-e border-zinc-200 bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900">
             <flux:sidebar.header>
                 <x-app-logo :sidebar="true" href="{{ route('admin.photos') }}" wire:navigate />
                 <flux:sidebar.collapse class="lg:hidden" />
@@ -15,6 +15,9 @@
                     @can('photos.view')
                         <flux:sidebar.item icon="photo" :href="route('admin.photos')" :current="request()->routeIs('admin.photos')" wire:navigate>
                             {{ __('Fotos') }}
+                        </flux:sidebar.item>
+                        <flux:sidebar.item icon="qr-code" :href="route('admin.qr')" :current="request()->routeIs('admin.qr')" wire:navigate>
+                            {{ __('Código QR') }}
                         </flux:sidebar.item>
                     @endcan
                 </flux:sidebar.group>
@@ -36,7 +39,7 @@
         </flux:sidebar>
 
         <!-- Mobile User Menu -->
-        <flux:header class="lg:hidden">
+        <flux:header class="lg:hidden print:hidden">
             <flux:sidebar.toggle class="lg:hidden" icon="bars-2" inset="left" />
 
             <flux:spacer />

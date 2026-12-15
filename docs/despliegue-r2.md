@@ -38,6 +38,7 @@ R2 → **Manage R2 API Tokens → Create API token**:
 | `R2_BUCKET` | nombre del bucket |
 | `R2_ENDPOINT` | `https://<account-id>.r2.cloudflarestorage.com` |
 | `R2_PUBLIC_URL` | URL pública del bucket (r2.dev o dominio propio), sin `/` final |
+| `CONVIVIO_PUBLIC_URL` | URL pública de la app que codifica el QR (p. ej. `https://convivio.interport.com.gt`) |
 | `CONVIVIO_UPLOAD_TOKEN` | código que va en el QR (`https://<app>/?e=<token>`); vacío = abierto |
 | `CONVIVIO_MODERATION` | `post` (publica al instante) o `pre` (requiere aprobación) |
 | `CONVIVIO_UPLOADS_OPEN` | `false` para cerrar las subidas al terminar el evento |

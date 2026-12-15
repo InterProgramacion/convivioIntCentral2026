@@ -3,6 +3,7 @@
 namespace App\Livewire\Gallery;
 
 use App\Domain\Photos\Models\Photo;
+use App\Domain\Photos\Support\EventQrCode;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
 
@@ -32,7 +33,12 @@ class Screen extends Component
 
     public function render(): mixed
     {
-        return view('livewire.gallery.screen', ['slides' => $this->fetchSlides()])
+        $qr = app(EventQrCode::class);
+
+        return view('livewire.gallery.screen', [
+            'slides' => $this->fetchSlides(),
+            'qrSvg' => $qr->svg(320),
+        ])
             ->title(__('Pantalla').' · '.config('convivio.event_name'));
     }
 }

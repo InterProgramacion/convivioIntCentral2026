@@ -28,6 +28,9 @@ return [
 
     'upload_token' => env('CONVIVIO_UPLOAD_TOKEN'),
 
+    // URL base que codifica el QR (la que abren los celulares). Vacío = APP_URL.
+    'public_url' => env('CONVIVIO_PUBLIC_URL'),
+
     'uploads_open' => (bool) env('CONVIVIO_UPLOADS_OPEN', true),
 
     'moderation' => env('CONVIVIO_MODERATION', 'post'),

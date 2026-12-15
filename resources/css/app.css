@@ -178,3 +178,15 @@ select:focus[data-flux-control] {
     .light-bulb, .animate-pop-in { animation: none; }
     .polaroid, .polaroid:hover { transition: none; }
 }
+
+/* Póster del QR: imprimir con colores de fondo y sin márgenes del panel */
+@media print {
+    @page { margin: 1cm; }
+
+    .qr-poster {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+
+    [data-flux-main] { padding: 0 !important; }
+}

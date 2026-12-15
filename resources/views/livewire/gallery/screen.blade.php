@@ -12,7 +12,6 @@
         <h1 class="font-hand text-5xl font-bold drop-shadow-md">{{ __('Muro Navideño del Convivio') }}</h1>
         <div class="flex items-center gap-4">
             <span class="rounded-full bg-white/10 px-4 py-1.5 text-lg font-medium"><span x-text="slides.length"></span> {{ __('fotos en vivo') }}</span>
-            <span class="rounded-full border border-kraft/50 bg-berry px-4 py-1.5 text-lg font-bold">📸 {{ __('Escanea el QR y sube tu foto') }}</span>
         </div>
     </div>
 
@@ -24,15 +23,15 @@
                 x-transition:enter-start="opacity-0 scale-95"
                 x-transition:leave="transition duration-500"
                 x-transition:leave-end="opacity-0"
-                class="absolute inset-0 flex items-center justify-center p-8"
+                class="absolute inset-0 flex items-center justify-center py-8 pr-56 pl-8"
             >
                 <figure
                     class="polaroid relative flex max-h-full flex-col rounded-sm bg-paper p-5 pb-6"
                     x-bind:style="`--tilt: ${index % 2 ? 1.5 : -1.5}deg`"
                 >
                     <div class="washi-tape"></div>
-                    <img x-bind:src="slide.url" alt="" class="max-h-[58svh] w-auto max-w-[80vw] border border-stone-200 object-contain">
-                    <figcaption class="max-w-[80vw] px-2 pt-4 text-stone-800">
+                    <img x-bind:src="slide.url" alt="" class="max-h-[58svh] w-auto max-w-[calc(100vw-20rem)] border border-stone-200 object-contain">
+                    <figcaption class="max-w-[calc(100vw-20rem)] px-2 pt-4 text-stone-800">
                         <p x-show="slide.message" class="font-hand text-4xl leading-tight" x-text="`“${slide.message}”`"></p>
                         <div class="mt-2 flex items-center justify-between gap-6 text-xl">
                             <span class="font-bold text-berry" x-text="`— ${slide.author || '{{ __('Invitado navideño') }}'}`"></span>
@@ -42,6 +41,13 @@
                 </figure>
             </div>
         </template>
+
+        {{-- QR permanente para que el salón se sume al muro --}}
+        <div class="polaroid absolute right-8 bottom-8 z-10 bg-paper p-3 pb-2 text-center" style="--tilt: 2deg" wire:ignore>
+            <div class="washi-tape"></div>
+            <div class="size-40 [&>svg]:size-full">{!! $qrSvg !!}</div>
+            <p class="mt-1 font-hand text-2xl leading-tight text-berry">{{ __('¡Sube tu foto!') }}</p>
+        </div>
 
         <div x-show="!slides.length" class="flex h-full flex-col items-center justify-center text-center">
             <p class="text-7xl" aria-hidden="true">📸</p>
