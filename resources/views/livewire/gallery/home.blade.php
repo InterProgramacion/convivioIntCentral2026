@@ -153,36 +153,36 @@
             aria-modal="true"
             x-cloak
         >
-            <div class="relative w-full max-w-md overflow-hidden rounded-3xl border border-amber-400/40 bg-slate-900 shadow-2xl" x-show="current">
+            <div class="relative w-full max-w-md overflow-hidden rounded-2xl border-2 border-kraft bg-pine-dark shadow-2xl" x-show="current">
                 {{-- Progreso --}}
-                <div class="absolute inset-x-0 top-0 z-20 bg-linear-to-b from-black/70 to-transparent p-3">
+                <div class="absolute inset-x-0 top-0 z-20 h-24 bg-black/45 p-3">
                     <div class="h-1 overflow-hidden rounded-full bg-white/30">
-                        <div class="h-full rounded-full bg-amber-400 transition-all" x-bind:style="`width: ${((open ?? 0) + 1) / items.length * 100}%`"></div>
+                        <div class="h-full rounded-full bg-festive transition-all" x-bind:style="`width: ${((open ?? 0) + 1) / items.length * 100}%`"></div>
                     </div>
                 </div>
 
                 {{-- Autor --}}
                 <div class="absolute inset-x-4 top-7 z-20 flex items-center justify-between text-white">
                     <div class="flex min-w-0 items-center gap-2.5">
-                        <div class="flex size-9 shrink-0 items-center justify-center rounded-full bg-amber-400 text-sm font-bold text-slate-950 shadow" x-text="(current?.author || '?').charAt(0).toUpperCase()"></div>
+                        <div class="flex size-9 shrink-0 items-center justify-center rounded-full bg-festive text-sm font-bold text-pine-dark shadow" x-text="(current?.author || '?').charAt(0).toUpperCase()"></div>
                         <div class="min-w-0">
                             <p class="truncate text-sm leading-tight font-bold drop-shadow" x-text="current?.author || '{{ __('Invitado navideño') }}'"></p>
-                            <p class="text-[11px] text-amber-300 drop-shadow" x-text="[current?.time, current?.tag].filter(Boolean).join(' • ')"></p>
+                            <p class="text-[11px] text-festive drop-shadow" x-text="[current?.time, current?.tag].filter(Boolean).join(' • ')"></p>
                         </div>
                     </div>
                     <button type="button" x-on:click="close()" class="flex size-9 shrink-0 items-center justify-center rounded-full bg-black/50 font-bold text-white hover:bg-black/80" aria-label="{{ __('Cerrar') }}">✕</button>
                 </div>
 
                 {{-- Foto --}}
-                <div class="relative flex aspect-4/5 items-center justify-center bg-slate-950">
+                <div class="relative flex aspect-4/5 items-center justify-center bg-black">
                     <img x-bind:src="current?.url" alt="" class="size-full object-contain">
                     <button type="button" x-on:click="go(-1)" class="absolute inset-y-0 left-0 z-10 w-1/3 cursor-pointer" aria-label="{{ __('Anterior') }}"></button>
                     <button type="button" x-on:click="go(1)" class="absolute inset-y-0 right-0 z-10 w-1/3 cursor-pointer" aria-label="{{ __('Siguiente') }}"></button>
                 </div>
 
                 {{-- Mensaje y reacciones --}}
-                <div class="bg-linear-to-t from-slate-950 via-slate-900 to-slate-900/95 p-4 text-white">
-                    <p class="mb-3 text-sm font-medium text-slate-100" x-show="current?.message" x-text="current?.message"></p>
+                <div class="bg-pine-dark p-4 text-paper">
+                    <p class="mb-3 text-sm font-medium text-paper" x-show="current?.message" x-text="current?.message"></p>
                     <div class="flex items-center justify-between gap-2">
                         @foreach ($reactionTypes as $type)
                             <button

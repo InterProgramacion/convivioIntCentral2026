@@ -103,6 +103,7 @@ export function photoUploader({ maxSide = 2560, thumbSide = 640, defaultTag = nu
             }
             if (!this.name.trim()) {
                 this.error = 'Escribe tu nombre o tu mesa para firmar la foto.';
+                document.getElementById('guest-name')?.focus();
                 return;
             }
 

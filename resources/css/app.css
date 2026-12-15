@@ -91,10 +91,9 @@ select:focus[data-flux-control] {
    ========================================== */
 .wall-board {
     background-color: var(--color-pine);
-    background-image:
-        radial-gradient(rgb(255 255 255 / 0.04) 1px, transparent 0),
-        linear-gradient(to bottom, var(--color-pine-dark), var(--color-pine) 30%, #143627);
-    background-size: 24px 24px, 100% 100%;
+    /* Color plano con textura de puntos de tablero (sin degradados). */
+    background-image: radial-gradient(rgb(255 255 255 / 0.04) 1px, transparent 0);
+    background-size: 24px 24px;
 }
 
 /* Serie de luces navideñas */
