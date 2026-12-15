@@ -1,4 +1,4 @@
-<div x-data="photoUploader({ maxSide: 2560, thumbSide: 640, defaultTag: '{{ $tags[0]->value }}' })">
+<div x-data="photoUploader({ maxSide: {{ (int) config('convivio.max_photo_side') }}, thumbSide: 640, defaultTag: '{{ $tags[0]->value }}' })">
     {{-- Botón flotante --}}
     <button
         type="button"

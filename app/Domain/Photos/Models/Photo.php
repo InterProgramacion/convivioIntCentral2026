@@ -24,6 +24,7 @@ use Illuminate\Support\Facades\Storage;
  * @property string $thumb_path
  * @property string $mime
  * @property int|null $size
+ * @property int|null $thumb_size
  * @property int|null $width
  * @property int|null $height
  * @property string|null $uploader_name

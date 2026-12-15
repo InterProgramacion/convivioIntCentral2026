@@ -37,14 +37,36 @@ return [
 
     'disk' => env('CONVIVIO_PHOTOS_DISK', 'photos'),
 
-    'max_upload_bytes' => 15 * 1024 * 1024,
+    /*
+    |--------------------------------------------------------------------------
+    | Límites de subida (para no pasar del plan gratuito de R2)
+    |--------------------------------------------------------------------------
+    |
+    | max_photo_side: lado mayor (px) al que el navegador redimensiona la foto.
+    | max_upload_bytes: tamaño máximo aceptado por archivo (original o miniatura).
+    | uploads_per_window: fotos por IP cada 10 minutos.
+    | uploads_per_ip: fotos por IP en todo el evento (0 = sin límite). Ojo: en el
+    |   Wi-Fi del lugar todos comparten la misma IP pública.
+    | storage_limit_gb: al llegar a este total se cierran las subidas (0 = sin límite).
+    |
+    */
+
+    'max_photo_side' => (int) env('CONVIVIO_MAX_PHOTO_SIDE', 2048),
+
+    'max_upload_bytes' => (int) round((float) env('CONVIVIO_MAX_UPLOAD_MB', 5) * 1024 * 1024),
+
+    'uploads_per_window' => (int) env('CONVIVIO_UPLOADS_PER_WINDOW', 40),
+
+    'uploads_per_ip' => (int) env('CONVIVIO_UPLOADS_PER_IP', 0),
+
+    'storage_limit_gb' => (float) env('CONVIVIO_STORAGE_LIMIT_GB', 9),
+
+    // Peso estimado de una miniatura mientras su tamaño real no se conoce.
+    'thumb_estimate_bytes' => 150 * 1024,
 
     'allowed_mimes' => ['image/jpeg', 'image/png', 'image/webp'],
 
     'upload_url_ttl_minutes' => 10,
-
-    // Límite de fotos por IP en una ventana de 10 minutos.
-    'uploads_per_window' => 40,
 
     // Fotos que nunca se completaron se limpian después de este tiempo.
     'stale_upload_hours' => 6,

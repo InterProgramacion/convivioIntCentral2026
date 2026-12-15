@@ -1,7 +1,7 @@
 /**
  * Muro Polaroid del convivio.
  *
- * Subida: el navegador redimensiona la foto (original máx. 2560 px + miniatura),
+ * Subida: el navegador redimensiona la foto (original al lado máximo configurado + miniatura),
  * pide URLs firmadas a Livewire ($wire.startUpload), sube directo al almacenamiento
  * (R2 en producción) con PUT y confirma ($wire.completeUpload).
  */
