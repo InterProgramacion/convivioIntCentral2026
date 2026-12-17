@@ -25,6 +25,10 @@
     <div class="mx-auto max-w-7xl px-4 pt-6 sm:px-6">
         {{-- Cabecera --}}
         <header class="mb-10 text-center">
+            <div class="mx-auto mb-5 w-fit rounded-2xl bg-paper px-5 py-3 shadow-lg">
+                <img src="{{ asset('images/logo-convivio-interport.svg') }}" alt="Convivio Interport" class="h-12 w-auto sm:h-16" data-test="brand-logo">
+            </div>
+
             <div class="mb-3 inline-flex items-center gap-2 rounded-full border border-kraft/50 bg-berry px-4 py-1 text-xs font-bold tracking-wider text-paper uppercase shadow-md">
                 <span>🎄 {{ __('Recuerdos instantáneos en vivo') }}</span>
             </div>
