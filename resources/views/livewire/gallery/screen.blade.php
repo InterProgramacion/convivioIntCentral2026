@@ -9,7 +9,12 @@
     </div>
 
     <div class="flex shrink-0 items-center justify-between px-10 pt-4">
-        <h1 class="font-hand text-5xl font-bold drop-shadow-md">{{ __('Muro Navideño del Convivio') }}</h1>
+        <div class="flex items-center gap-6">
+            <div class="rounded-2xl bg-paper px-4 py-2 shadow-lg">
+                <img src="{{ asset('images/logo-convivio-interport.svg') }}" alt="Convivio Interport" class="h-14 w-auto">
+            </div>
+            <h1 class="font-hand text-5xl font-bold drop-shadow-md">{{ __('Muro Navideño del Convivio') }}</h1>
+        </div>
         <div class="flex items-center gap-4">
             <span class="rounded-full bg-white/10 px-4 py-1.5 text-lg font-medium"><span x-text="slides.length"></span> {{ __('fotos en vivo') }}</span>
         </div>
