@@ -9,10 +9,8 @@
     </div>
 
     <div class="flex shrink-0 items-center justify-between px-10 pt-4">
-        <div class="flex items-center gap-6">
-            <div class="rounded-2xl bg-paper px-4 py-2 shadow-lg">
-                <img src="{{ asset('images/logo-convivio-interport.svg') }}" alt="Convivio Interport" class="h-14 w-auto">
-            </div>
+        <div class="flex flex-col items-start gap-1">
+            <x-brand-lockup size="lg" />
             <h1 class="font-hand text-5xl font-bold drop-shadow-md">{{ __('Muro Navideño del Convivio') }}</h1>
         </div>
         <div class="flex items-center gap-4">
